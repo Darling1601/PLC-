@@ -1,0 +1,105 @@
+<Window x:Class="RobotHmi.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:RobotHmi"
+        Title="Cài đặt kết nối PLC" Width="560" Height="720" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="14"
+        Background="{x:Static local:Theme.PanelBrush}"
+        Foreground="{x:Static local:Theme.TextBrush}">
+
+    <!--
+      SettingsWindow.xaml  -  Cửa sổ chỉnh nhanh thông số kết nối. DataContext = HmiConfig.
+      Muốn thêm 1 ô: thêm <TextBox Text="{Binding Plc.TenThuocTinh}"/> (và property tương ứng trong PlcConfig).
+      Trục, thẻ thông số, bảng cảnh báo, màu: sửa trong file hmi.config.json (nút "Mở file cấu hình").
+    -->
+    <DockPanel Margin="20">
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="MỞ FILE CẤU HÌNH" Click="OpenFile_Click" Style="{StaticResource SmallButton}"/>
+            <Button Content="HỦY" Click="Cancel_Click" Style="{StaticResource SmallButton}"/>
+            <Button Content="LƯU &amp; ÁP DỤNG" Click="Save_Click" Style="{StaticResource SmallButton}"
+                    Background="{x:Static local:Theme.OkBrush}"/>
+        </StackPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+
+                <TextBlock Text="CHẾ ĐỘ" Style="{StaticResource SectionTitle}"/>
+                <CheckBox Content="Chạy mô phỏng (không cần PLC)" IsChecked="{Binding UseSimulation}"/>
+
+                <TextBlock Text="KẾT NỐI TCP VỚI PLC" Style="{StaticResource SectionTitle}" Margin="0,18,0,8"/>
+                <RadioButton x:Name="RoleClient" GroupName="role"
+                             Content="PC chủ động nối tới PLC (PLC là bên chờ)"/>
+                <RadioButton x:Name="RoleServer" GroupName="role"
+                             Content="PLC chủ động nối tới PC (PC mở cổng chờ)"/>
+
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="230"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Địa chỉ IP của PLC" VerticalAlignment="Center" Margin="0,5"/>
+                    <TextBox Grid.Row="0" Grid.Column="1" Margin="0,5" Text="{Binding Plc.Ip, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Grid.Row="1" Text="Cổng TCP" VerticalAlignment="Center" Margin="0,5"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Margin="0,5" Text="{Binding Plc.Port, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Grid.Row="2" Text="Số byte PLC gửi mỗi gói" VerticalAlignment="Center" Margin="0,5"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" Margin="0,5" Text="{Binding Plc.FrameLength, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Grid.Row="3" Text="Số byte HMI gửi mỗi gói" VerticalAlignment="Center" Margin="0,5"/>
+                    <TextBox Grid.Row="3" Grid.Column="1" Margin="0,5" Text="{Binding Plc.SendLength, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Grid.Row="4" Text="Chu kỳ gửi (ms)" VerticalAlignment="Center" Margin="0,5"/>
+                    <TextBox Grid.Row="4" Grid.Column="1" Margin="0,5" Text="{Binding Plc.SendPeriodMs, UpdateSourceTrigger=PropertyChanged}"/>
+                </Grid>
+
+                <TextBlock Text="START BYTE / END BYTE" Style="{StaticResource SectionTitle}" Margin="0,18,0,8"/>
+                <CheckBox Content="Tự học Start/End Byte từ gói đầu tiên PLC gửi" IsChecked="{Binding Plc.AutoLearnMarkers}"/>
+                <CheckBox Content="Kiểm tra Start/End Byte khi nhận (đồng bộ khung)" IsChecked="{Binding Plc.CheckMarkers}"/>
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="230"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Start Byte (0–255)" VerticalAlignment="Center" Margin="0,5"/>
+                    <TextBox Grid.Row="0" Grid.Column="1" Margin="0,5" Text="{Binding Plc.StartByte, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Grid.Row="1" Text="End Byte (0–255)" VerticalAlignment="Center" Margin="0,5"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Margin="0,5" Text="{Binding Plc.EndByte, UpdateSourceTrigger=PropertyChanged}"/>
+                </Grid>
+
+                <TextBlock Text="ÁNH XẠ LỆNH / TRẠNG THÁI" Style="{StaticResource SectionTitle}" Margin="0,18,0,8"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="230"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Nút START gửi bit số (-1 = không dùng)" TextWrapping="Wrap"
+                               VerticalAlignment="Center" Margin="0,5"/>
+                    <TextBox Grid.Row="0" Grid.Column="1" Margin="0,5" Text="{Binding Plc.StartBit, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Grid.Row="1" Text="Bit lỗi trong Status Byte (-1 = không dùng)" TextWrapping="Wrap"
+                               VerticalAlignment="Center" Margin="0,5"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Margin="0,5" Text="{Binding Plc.BitError, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Grid.Row="2" Text="Tốc độ jog gửi PLC khi 100%" VerticalAlignment="Center" Margin="0,5"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" Margin="0,5" Text="{Binding Plc.JogSpeedMax, UpdateSourceTrigger=PropertyChanged}"/>
+                </Grid>
+
+                <TextBlock TextWrapping="Wrap" Margin="0,18,0,0" FontSize="12.5"
+                           Foreground="{x:Static local:Theme.MutedBrush}"
+                           Text="Lưu ý: khi lưu, file hmi.config.json được ghi lại (bản cũ lưu thành hmi.config.json.bak, chú thích // trong file sẽ không còn). Trục, thông số, cảnh báo và màu sửa trực tiếp trong file rồi bấm NẠP LẠI CẤU HÌNH."/>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

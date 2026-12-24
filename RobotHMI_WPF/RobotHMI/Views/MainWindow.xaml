@@ -1,0 +1,288 @@
+<Window x:Class="RobotHmi.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:RobotHmi"
+        Title="Robot HMI" Width="1500" Height="900" MinWidth="1200" MinHeight="760"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" FontSize="14"
+        Background="{x:Static local:Theme.BgBrush}"
+        Foreground="{x:Static local:Theme.TextBrush}">
+
+    <!--
+      MainWindow.xaml  -  Bố cục màn hình chính.
+      Cấu trúc:  Header (hàng 0)  |  Thân 3 cột: Trái - Giữa - Phải (hàng 1)  |  Nút lệnh (hàng 2)  |  Thanh gói thô (hàng 3)
+      Thêm 1 nút lệnh: thêm <Button> vào UniformGrid ở "HÀNG 2" (nhớ tăng Columns) + thêm Command trong MainViewModel.
+      Mỗi khối là 1 <Border Style="{StaticResource PanelBorder}"> nên có thể kéo/đổi chỗ dễ dàng.
+    -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="70"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="120"/>
+            <RowDefinition Height="30"/>
+        </Grid.RowDefinitions>
+
+        <!-- ================= HÀNG 0: HEADER ================= -->
+        <Border Grid.Row="0" Background="{x:Static local:Theme.HeaderBrush}"
+                BorderBrush="{x:Static local:Theme.AccentBrush}" BorderThickness="0,0,0,3">
+            <Grid Margin="24,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="{Binding Title}" FontSize="26" FontWeight="Bold"
+                           VerticalAlignment="Center"/>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                    <Ellipse Width="16" Height="16" Fill="{Binding ConnectionBrush}" Margin="0,0,10,0"/>
+                    <TextBlock Text="{Binding ConnectionText}" FontSize="16" FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding ClockText}" FontSize="15" VerticalAlignment="Center"
+                               Foreground="{x:Static local:Theme.MutedBrush}" Margin="0,0,10,0"/>
+                    <Button Content="{Binding ConnectButtonText}" Command="{Binding ConnectCommand}"
+                            Style="{StaticResource SmallButton}"/>
+                    <Button Content="CÀI ĐẶT" Click="Settings_Click" Style="{StaticResource SmallButton}"/>
+                    <Button Content="NẠP LẠI CẤU HÌNH" Click="Reload_Click" Style="{StaticResource SmallButton}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ================= HÀNG 1: THÂN ================= -->
+        <Grid Grid.Row="1" Margin="6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="380"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- == CỘT TRÁI: trạng thái == -->
+            <Border Grid.Column="0" Style="{StaticResource PanelBorder}">
+                <StackPanel>
+                    <TextBlock Text="TRẠNG THÁI ROBOT" Style="{StaticResource SectionTitle}"/>
+
+                    <Border Background="{Binding StateBrush}" CornerRadius="10" Height="100">
+                        <TextBlock Text="{Binding StateText}" FontSize="32" FontWeight="Bold" Foreground="White"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <Grid Margin="0,18,0,0">
+                        <TextBlock Text="Chương trình" Foreground="{x:Static local:Theme.MutedBrush}" FontSize="15"/>
+                        <TextBlock Text="{Binding ProgramName}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Right"/>
+                    </Grid>
+
+                    <TextBlock Text="TỐC ĐỘ JOG" Style="{StaticResource SectionTitle}" Margin="0,26,0,10"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="70"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="-" Height="62" Style="{StaticResource JogButton}"
+                                Command="{Binding SpeedDownCommand}" IsEnabled="{Binding IsConnected}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding JogSpeedText}" FontSize="34" FontWeight="Bold"
+                                   Foreground="{x:Static local:Theme.AccentBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Button Grid.Column="2" Content="+" Height="62" Style="{StaticResource JogButton}"
+                                Command="{Binding SpeedUpCommand}" IsEnabled="{Binding IsConnected}"/>
+                    </Grid>
+
+                    <TextBlock Text="TOẠ ĐỘ ĐÍCH (gửi trong gói)" Style="{StaticResource SectionTitle}" Margin="0,26,0,10"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="28"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="28"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="X" FontWeight="Bold" VerticalAlignment="Center"
+                                   Foreground="{x:Static local:Theme.AccentBrush}"/>
+                        <TextBox Grid.Column="1" Text="{Binding TargetXText, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Grid.Column="3" Text="Y" FontWeight="Bold" VerticalAlignment="Center"
+                                   Foreground="{x:Static local:Theme.AccentBrush}"/>
+                        <TextBox Grid.Column="4" Text="{Binding TargetYText, UpdateSourceTrigger=PropertyChanged}"/>
+                    </Grid>
+
+                    <TextBlock TextWrapping="Wrap" Margin="0,26,0,0" FontSize="13"
+                               Foreground="{x:Static local:Theme.MutedBrush}"
+                               Text="Giữ nút  -  /  +  cạnh mỗi trục để chạy tay (jog). Nhả nút là dừng. Chỉ jog được khi robot ở trạng thái SẴN SÀNG."/>
+                </StackPanel>
+            </Border>
+
+            <!-- == CỘT GIỮA: trục + thông số == -->
+            <Border Grid.Column="1" Style="{StaticResource PanelBorder}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="VỊ TRÍ CÁC TRỤC" Style="{StaticResource SectionTitle}"/>
+
+                    <ItemsControl Grid.Row="1" ItemsSource="{Binding Axes}" VerticalAlignment="Top">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Height="74" Margin="0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="64"/>
+                                        <ColumnDefinition Width="74"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="74"/>
+                                        <ColumnDefinition Width="160"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="30" FontWeight="Bold"
+                                               VerticalAlignment="Center"/>
+
+                                    <Button Grid.Column="1" Content="-" Tag="-1" Margin="0,6"
+                                            Style="{StaticResource JogButton}"
+                                            IsEnabled="{Binding DataContext.CanJog, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                            PreviewMouseLeftButtonDown="Jog_Down"
+                                            PreviewMouseLeftButtonUp="Jog_Up"
+                                            LostMouseCapture="Jog_Lost"/>
+
+                                    <ProgressBar Grid.Column="2" Margin="12,0" VerticalAlignment="Center"
+                                                 Style="{StaticResource AxisBar}"
+                                                 Minimum="{Binding Min}" Maximum="{Binding Max}" Value="{Binding Value, Mode=OneWay}"
+                                                 Foreground="{Binding BarBrush}"/>
+
+                                    <Button Grid.Column="3" Content="+" Tag="1" Margin="0,6"
+                                            Style="{StaticResource JogButton}"
+                                            IsEnabled="{Binding DataContext.CanJog, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                            PreviewMouseLeftButtonDown="Jog_Down"
+                                            PreviewMouseLeftButtonUp="Jog_Up"
+                                            LostMouseCapture="Jog_Lost"/>
+
+                                    <TextBlock Grid.Column="4" Text="{Binding ValueText}" FontSize="22" FontWeight="SemiBold"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Grid.Row="2" Text="{Binding ValuesTitle}" Style="{StaticResource SectionTitle}"
+                               Margin="0,16,0,10"/>
+
+                    <ItemsControl Grid.Row="3" ItemsSource="{Binding Values}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{x:Static local:Theme.CardBrush}" CornerRadius="10"
+                                        Margin="4" Padding="14,10">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{x:Static local:Theme.AccentBrush}"/>
+                                        <TextBlock Text="{Binding Text}" FontSize="32" FontWeight="Bold"
+                                                   Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </Border>
+
+            <!-- == CỘT PHẢI: cảnh báo + nhật ký + LED == -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource PanelBorder}">
+                    <StackPanel>
+                        <TextBlock Text="CẢNH BÁO" Style="{StaticResource SectionTitle}"/>
+                        <Border Background="{Binding AlarmBrush}" CornerRadius="8" MinHeight="84" Padding="10">
+                            <TextBlock Text="{Binding AlarmText}" FontSize="20" FontWeight="Bold" Foreground="White"
+                                       TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Style="{StaticResource PanelBorder}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="NHẬT KÝ" Style="{StaticResource SectionTitle}"/>
+                        <ItemsControl ItemsSource="{Binding LogLines}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="12.5" TextWrapping="Wrap"
+                                               Margin="0,1"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DockPanel>
+                </Border>
+
+                <Border Grid.Row="2" Style="{StaticResource PanelBorder}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding InputRowTitle}" Style="{StaticResource SectionTitle}"/>
+                        <ItemsControl ItemsSource="{Binding InputLeds}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="8"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Height="34" Margin="2" CornerRadius="6" Background="{Binding Fill}">
+                                        <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="Bold" Foreground="White"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="{Binding OutputRowTitle}" Style="{StaticResource SectionTitle}" Margin="0,14,0,10"/>
+                        <ItemsControl ItemsSource="{Binding OutputLeds}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="8"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Height="34" Margin="2" CornerRadius="6" Background="{Binding Fill}">
+                                        <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="Bold" Foreground="White"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- ================= HÀNG 2: NÚT LỆNH ================= -->
+        <UniformGrid Grid.Row="2" Rows="1" Columns="4" Margin="6,0,6,6">
+            <Button Content="{Binding StartLabel}" Command="{Binding StartCommand}" IsEnabled="{Binding CanStart}"
+                    Style="{StaticResource BigButton}" Margin="6" Background="{x:Static local:Theme.OkBrush}"/>
+            <Button Content="{Binding PauseLabel}" Command="{Binding PauseCommand}" IsEnabled="{Binding CanPause}"
+                    Style="{StaticResource BigButton}" Margin="6" Background="{x:Static local:Theme.WarnBrush}"/>
+            <Button Content="{Binding ResetLabel}" Command="{Binding ResetCommand}" IsEnabled="{Binding CanReset}"
+                    Style="{StaticResource BigButton}" Margin="6" Background="{x:Static local:Theme.InfoBrush}"/>
+            <Button Content="{Binding HomeLabel}" Command="{Binding HomeCommand}" IsEnabled="{Binding CanHome}"
+                    Style="{StaticResource BigButton}" Margin="6" Background="{x:Static local:Theme.NeutralBrush}"/>
+        </UniformGrid>
+
+        <!-- ================= HÀNG 3: GÓI THÔ ================= -->
+        <Border Grid.Row="3" Background="{x:Static local:Theme.HeaderBrush}" Padding="16,0">
+            <TextBlock Text="{Binding RawHexText}" FontFamily="Consolas" FontSize="12"
+                       Foreground="{x:Static local:Theme.MutedBrush}" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"/>
+        </Border>
+    </Grid>
+</Window>

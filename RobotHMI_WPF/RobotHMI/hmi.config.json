@@ -1,0 +1,97 @@
+{
+  "title": "ROBOT XYZ - HMI",
+  "programName": "XYZ GANTRY",
+  "valuesTitle": "THÔNG SỐ VẬN HÀNH",
+  "startLabel": "START",
+  "pauseLabel": "PAUSE",
+  "resetLabel": "RESET",
+  "homeLabel": "HOME",
+  "inputRowTitle": "Status Byte (PLC → PC)",
+  "outputRowTitle": "Control Byte (PLC → PC)",
+
+  // true  = chạy mô phỏng, không cần PLC (dùng để xem thử giao diện)
+  // false = nối PLC thật qua TCP theo khối "plc" bên dưới
+  "useSimulation": true,
+
+  // Các trục hiển thị. Gói tin hiện tại của PLC có đúng 3 trục: X, Y, Z (theo thứ tự này).
+  // min/max = hành trình dùng để vẽ thanh. SỬA cho khớp XMin/XMax... trong chương trình PLC.
+  "axes": [
+    { "name": "X", "unit": "mm", "min": 0, "max": 500, "decimals": 2, "simJogSpeed": 50 },
+    { "name": "Y", "unit": "mm", "min": 0, "max": 500, "decimals": 2, "simJogSpeed": 50 },
+    { "name": "Z", "unit": "mm", "min": 0, "max": 200, "decimals": 2, "simJogSpeed": 30 }
+  ],
+
+  // Các thẻ thông số (tối đa 6) theo thứ tự trong gói: điện áp, dòng điện, cos fi, công suất, tốc độ, độ mở van
+  "values": [
+    { "name": "Điện áp", "unit": "V", "decimals": 1 },
+    { "name": "Dòng điện", "unit": "A", "decimals": 2 },
+    { "name": "cos φ", "unit": "", "decimals": 2 },
+    { "name": "Công suất", "unit": "W", "decimals": 1 },
+    { "name": "Tốc độ", "unit": "mm/s", "decimals": 1 },
+    { "name": "Độ mở van", "unit": "%", "decimals": 1 }
+  ],
+
+  // Bảng mã cảnh báo (mã 0 = không có cảnh báo)
+  "alarms": [
+    { "code": 1, "text": "Dừng khẩn cấp" },
+    { "code": 2, "text": "Lỗi servo / driver trục" },
+    { "code": 3, "text": "Vượt giới hạn hành trình" },
+    { "code": 4, "text": "Mất tín hiệu an toàn" }
+  ],
+
+  // Nhãn 8 LED của Status Byte và Control Byte (tối đa 3 ký tự)
+  "inputLabels": ["0", "1", "2", "3", "4", "5", "6", "7"],
+  "outputLabels": ["0", "1", "2", "3", "4", "5", "6", "7"],
+
+  "plc": {
+    // PcIsClient = PC chủ động nối tới PLC (PLC chờ).  PcIsServer = PC mở cổng chờ, PLC chủ động nối tới PC.
+    "role": "PcIsClient",
+    "ip": "192.168.0.1",
+    "port": 2000,
+
+    // Số byte PLC gửi mỗi gói ("DATA TRUYỀN" = 42) và số byte HMI gửi mỗi gói ("DATA NHẬN" = 20).
+    // Nếu LEN của TSEND_C/TRCV_C trong PLC là 41 / 19 thì sửa lại cho khớp.
+    "frameLength": 42,
+    "sendLength": 20,
+    "sendPeriodMs": 100,
+    "pulseMs": 300,
+
+    // Start Byte / End Byte. autoLearnMarkers = tự học từ gói đầu tiên PLC gửi rồi dùng cho gói gửi đi.
+    "checkMarkers": false,
+    "autoLearnMarkers": true,
+    "startByte": 0,
+    "endByte": 0,
+
+    // Nút START gửi bit nào trong vùng bit của "DATA NHẬN" (0 = "HMI ĐIỀU KHIỂN BYTE BIT 0", -1 = không dùng)
+    "startBit": 0,
+    // Bit của Status Byte báo lỗi (0..7), -1 = không dùng
+    "bitError": -1,
+    "errorAlarmCode": 2,
+    // Tốc độ (Real "speed") lớn hơn ngưỡng này thì hiển thị ĐANG CHẠY
+    "runSpeedThreshold": 0.5,
+
+    // Giá trị "TỐC ĐỘ JOG" gửi xuống PLC khi HMI để tốc độ = 100%
+    "jogSpeedMax": 100,
+    // Toạ độ đích X/Y gửi trong gói (có thể nhập trên giao diện)
+    "targetX": 0,
+    "targetY": 0
+  },
+
+  // Màu giao diện (hex). Sửa xong khởi động lại ứng dụng.
+  "theme": {
+    "background": "#0D1218",
+    "header": "#151C25",
+    "panel": "#1A222D",
+    "card": "#232E3B",
+    "line": "#2E3A4A",
+    "text": "#E8EEF4",
+    "muted": "#8A97A6",
+    "accent": "#00B4D8",
+    "ok": "#2ECC71",
+    "warn": "#F39C12",
+    "danger": "#E74C3C",
+    "info": "#3B82F6",
+    "neutral": "#4B5B70",
+    "ledOff": "#2B3644"
+  }
+}

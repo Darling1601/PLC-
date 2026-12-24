@@ -1,0 +1,25 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RobotHMI", "RobotHMI\RobotHMI.csproj", "{F5503122-0D51-4738-8887-DC495F75A7CC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F5503122-0D51-4738-8887-DC495F75A7CC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F5503122-0D51-4738-8887-DC495F75A7CC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F5503122-0D51-4738-8887-DC495F75A7CC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F5503122-0D51-4738-8887-DC495F75A7CC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {843FCDD1-04D0-46BB-B165-E0CCE46A6311}
+	EndGlobalSection
+EndGlobal
